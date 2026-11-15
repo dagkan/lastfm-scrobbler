@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         guard !isAnotherInstanceRunning() else { NSApp.terminate(nil); return }
 
         Telemetry.installCrashHandlers()

@@ -192,7 +192,10 @@ final class StatusBarController: NSObject {
             defer: false
         )
         window.title = "Last.fm Scrobbler"
-        window.contentView = NSHostingView(rootView: contentView)
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.titlebarAppearsTransparent = true
+        window.backgroundColor = NSColor(red: 0.059, green: 0.059, blue: 0.059, alpha: 1)
+        window.contentView = NSHostingView(rootView: contentView.preferredColorScheme(.dark))
         window.center()
         window.setFrameAutosaveName("MainWindow")
         window.isReleasedWhenClosed = false

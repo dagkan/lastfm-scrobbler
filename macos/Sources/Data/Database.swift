@@ -54,14 +54,21 @@ final class Database: @unchecked Sendable {
             )
         """)
 
-        if scalar("SELECT COUNT(*) FROM normalization_rules WHERE is_builtin = 1") == 0 {
+        // Yerleşik kurallar Windows sürümüyle aynı olsun (v2). Kullanıcının aç/kapat tercihi korunur.
+        if (int("SELECT value FROM settings WHERE key='builtin_rules_version'") ?? 1) < 2 {
+            var enabled: [String: Bool] = [:]
+            query("SELECT description, is_enabled FROM normalization_rules WHERE is_builtin = 1") { stmt in
+                enabled[col(stmt, 0) ?? ""] = sqlite3_column_int(stmt, 1) != 0
+            }
+            execute("DELETE FROM normalization_rules WHERE is_builtin = 1")
             for rule in NormalizationRule.getDefaults() {
                 execute("""
                     INSERT INTO normalization_rules (field, pattern, replacement, is_enabled, description, is_builtin)
                     VALUES (?, ?, ?, ?, ?, 1)
                 """, params: rule.field.rawValue, rule.pattern, rule.replacement,
-                        rule.isEnabled ? 1 : 0, rule.description)
+                        (enabled[rule.description] ?? true) ? 1 : 0, rule.description)
             }
+            execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('builtin_rules_version', '2')")
         }
     }
 
