@@ -349,8 +349,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.dagkan.lastfm-scrobbler";
+				MARKETING_VERSION = 1.2.25;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dagkan.lastfmscrobbler;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 6.0;
 			};
@@ -372,8 +372,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.dagkan.lastfm-scrobbler";
+				MARKETING_VERSION = 1.2.25;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dagkan.lastfmscrobbler;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 6.0;
 			};

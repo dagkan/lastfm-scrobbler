@@ -151,6 +151,18 @@ struct SettingsView: View {
                     get: { settings.startAtLogin },
                     set: { v in settings.startAtLogin = v; applyLoginItem(v) }
                 ))
+                toggle(Loc.t("ChkMenuBarItem"), binding: Binding(
+                    get: { settings.showMenuBarItem },
+                    set: { settings.showMenuBarItem = $0 }
+                ))
+                toggle(Loc.t("ChkMenuBarTrack"), binding: Binding(
+                    get: { settings.showTrackInMenuBar },
+                    set: { settings.showTrackInMenuBar = $0 }
+                ))
+                .disabled(!settings.showMenuBarItem)
+                Text(Loc.t("MenuBarHint"))
+                    .font(.caption).foregroundStyle(.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 row(label: Loc.t("LblAccentColor")) {
                     HStack {

@@ -31,4 +31,8 @@ struct AppSettings: Sendable {
     // Global hotkeys (⌃⌥L / ⌃⌥C) are opt-in: they need the Accessibility
     // permission and can shadow layout-specific key combos.
     var enableGlobalHotkeys: Bool = false
+
+    // Menu bar presence. Hiding the icon is safe: the app also lives in the Dock.
+    var showMenuBarItem: Bool = true
+    var showTrackInMenuBar: Bool = true
 }

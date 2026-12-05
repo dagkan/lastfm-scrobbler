@@ -44,7 +44,21 @@
 
 - [x] Scrobble from local media players (VLC, foobar2000) — covered by generic SMTC mode when any SMTC-compatible player exposes a session; no dedicated plugin architecture for players that don't
 - [ ] Last.fm friends' listening activity in the tray (currently only on the in-app Friends page)
-- [~] macOS companion app — SwiftUI menu-bar port in `macos/`, feature-complete but never compiled on a Mac yet. Plan and hand-off: [`macos/BRIEF.md`](macos/BRIEF.md)
+- [x] macOS companion app — SwiftUI menu-bar port in `macos/`, builds and runs; first DMG published as 1.2.24 (same version numbers as Windows). Plan and hand-off: [`macos/BRIEF.md`](macos/BRIEF.md)
+- [ ] macOS: Developer ID signing + notarization (DMG is currently ad-hoc signed, first launch needs right-click → Open)
+- [ ] macOS: Mac App Store release (sandbox on, in-app updater off in that build, screenshots, privacy policy, App Store Connect listing)
+- [ ] **Mac App Store submission** (App Store Connect record `Last.fm Scrobbler`, bundle `com.dagkan.lastfmscrobbler`, listing text and screenshots already entered). Still to do before "Add for Review":
+  - [ ] Archive from the current project (bundle id `com.dagkan.lastfmscrobbler`, version 1.2.24) → Distribute → App Store Connect → Upload, then pick the build on the version page (this is also what fills in the app icon)
+  - [ ] App Review contact details (name, phone, email) and a demo Last.fm account for the reviewer
+  - [ ] Publish `PRIVACY.md` on GitHub (commit + push) and enter its URL as the Privacy Policy URL
+  - [ ] Age rating, Content Rights and App Privacy (nutrition label) answers; price = free; export-compliance answer
+  - [ ] Retake screenshots in the morning after a night of music: `macos/appstore-screenshots/capture.sh`, then replace the 6 images in `promo/`
+  - [ ] Turn off the in-app update check in the App Store build (Apple forbids self-updating apps)
+  - [ ] Trademark risk: name and icon use the Last.fm mark. If rejected, rename to "Scrobbler for Apple Music" and prepare a neutral icon
+  - [ ] Notarized DMG for GitHub (Archive → Distribute → Direct Distribution) to replace the ad-hoc DMG on release v1.2.24
+- [ ] macOS: multi-language UI — today only English + Turkish; add French, German, Spanish, Portuguese, Italian (Windows already has all 7) and list the languages in the App Store listing
+- [ ] Apple version for iPhone/iPad (iOS) — scrobbling from the Music app via MusicKit recently-played / background refresh; scope and feasibility still to be checked
+- [ ] Live user count on the product page of dagkanbayramoglu.com (public totals endpoint on the telemetry worker)
 
 ---
 

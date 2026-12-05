@@ -96,6 +96,8 @@ final class Database: @unchecked Sendable {
         s.telemetryEnabled = bool("SELECT value FROM settings WHERE key='telemetry_enabled'") ?? true
         s.installId = string("SELECT value FROM settings WHERE key='install_id'") ?? ""
         s.enableGlobalHotkeys = bool("SELECT value FROM settings WHERE key='enable_global_hotkeys'") ?? false
+        s.showMenuBarItem = bool("SELECT value FROM settings WHERE key='show_menu_bar_item'") ?? true
+        s.showTrackInMenuBar = bool("SELECT value FROM settings WHERE key='show_track_in_menu_bar'") ?? true
         return s
     }
 
@@ -123,6 +125,8 @@ final class Database: @unchecked Sendable {
         set("telemetry_enabled", s.telemetryEnabled ? "1" : "0")
         set("install_id", s.installId)
         set("enable_global_hotkeys", s.enableGlobalHotkeys ? "1" : "0")
+        set("show_menu_bar_item", s.showMenuBarItem ? "1" : "0")
+        set("show_track_in_menu_bar", s.showTrackInMenuBar ? "1" : "0")
     }
 
     // MARK: - Normalization Rules

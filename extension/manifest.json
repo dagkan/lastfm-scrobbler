@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Last.fm Scrobbler",
+  "version": "1.0.0",
+  "description": "Automatic Last.fm scrobbler for Apple Music, Spotify, YouTube Music, SoundCloud, Deezer, Tidal and Bandcamp.",
+
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
+    "default_title": "Last.fm Scrobbler"
+  },
+
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.apple.com/*",
+        "https://open.spotify.com/*",
+        "https://music.youtube.com/*",
+        "https://soundcloud.com/*",
+        "https://www.deezer.com/*",
+        "https://listen.tidal.com/*",
+        "https://*.bandcamp.com/*"
+      ],
+      "js": ["content/detector.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "permissions": [
+    "storage",
+    "notifications",
+    "alarms",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "https://proxy.lastfm.spacechild.dev/*",
+    "https://music.apple.com/*",
+    "https://open.spotify.com/*",
+    "https://music.youtube.com/*",
+    "https://soundcloud.com/*",
+    "https://www.deezer.com/*",
+    "https://listen.tidal.com/*",
+    "https://*.bandcamp.com/*"
+  ]
+}

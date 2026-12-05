@@ -28,13 +28,33 @@ final class StatusBarController: NSObject {
 
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let img = NSImage(systemSymbolName: "music.note.list", accessibilityDescription: "Last.fm Scrobbler") {
+            img.isTemplate = true
+            statusItem.button?.image = img
+            statusItem.button?.imagePosition = .imageLeading
+        }
+        statusItem.isVisible = appState.settings.showMenuBarItem
         updateStatusItemTitle(nil)
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusItemClicked)
         buildMenu()
     }
 
+    private var lastTrack: Track?
+
+    /// Menü çubuğu görünürlüğü ve başlık metni ayara göre uygulanır (simge kapalıysa uygulama yine Dock'ta erişilebilir).
+    private func applyMenuBarVisibility() {
+        let s = appState.settings
+        statusItem.isVisible = s.showMenuBarItem
+        updateStatusItemTitle(lastTrack)
+    }
+
     private func updateStatusItemTitle(_ track: Track?) {
+        lastTrack = track
+        if !appState.settings.showTrackInMenuBar {
+            statusItem.button?.title = ""
+            return
+        }
         if let t = track {
             let text = "♪ \(t.artist) – \(t.title)"
             let truncated = text.count > 63 ? String(text.prefix(60)) + "…" : text
@@ -118,6 +138,13 @@ final class StatusBarController: NSObject {
         appState.$isAuthenticated
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.buildMenu() }
+            .store(in: &cancellables)
+
+        appState.$settings
+            .map { [$0.showMenuBarItem, $0.showTrackInMenuBar] }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.applyMenuBarVisibility() }
             .store(in: &cancellables)
 
         appState.$settings
