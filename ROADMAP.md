@@ -48,7 +48,7 @@
 - [ ] macOS: Developer ID signing + notarization (DMG is currently ad-hoc signed, first launch needs right-click → Open)
 - [ ] macOS: Mac App Store release (sandbox on, in-app updater off in that build, screenshots, privacy policy, App Store Connect listing)
 - [ ] **Mac App Store submission** (App Store Connect record `Last.fm Scrobbler`, bundle `com.dagkan.lastfmscrobbler`, listing text and screenshots already entered). Still to do before "Add for Review":
-  - [ ] Archive from the current project (bundle id `com.dagkan.lastfmscrobbler`, version 1.2.24) → Distribute → App Store Connect → Upload, then pick the build on the version page (this is also what fills in the app icon)
+  - [ ] Archive from the current project (bundle id `com.dagkan.lastfmscrobbler`, version 1.2.25) → Distribute → App Store Connect → Upload, then pick the build on the version page (this is also what fills in the app icon)
   - [ ] App Review contact details (name, phone, email) and a demo Last.fm account for the reviewer
   - [ ] Publish `PRIVACY.md` on GitHub (commit + push) and enter its URL as the Privacy Policy URL
   - [ ] Age rating, Content Rights and App Privacy (nutrition label) answers; price = free; export-compliance answer

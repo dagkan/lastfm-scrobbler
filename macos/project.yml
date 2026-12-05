@@ -18,7 +18,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dagkan.lastfmscrobbler
-        MARKETING_VERSION: 1.2.24
+        MARKETING_VERSION: 1.2.25
         CURRENT_PROJECT_VERSION: 1
         INFOPLIST_FILE: Resources/Info.plist
         CODE_SIGN_ENTITLEMENTS: Resources/LastFmScrobbler.entitlements
