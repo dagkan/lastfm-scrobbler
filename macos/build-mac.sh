@@ -56,7 +56,7 @@ xcodebuild -project LastFmScrobbler.xcodeproj \
 
 # ── 2. Export with Developer ID ──────────────────────────────────────────────
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
-  -exportOptionsPlist ExportOptions.plist -exportPath "$EXPORT" >/dev/null
+  -exportOptionsPlist ExportOptions.plist -exportPath "$EXPORT" -allowProvisioningUpdates >/dev/null
 [[ -d "$APP" ]] || APP=$(find "$EXPORT" -maxdepth 1 -name '*.app' | head -1)
 [[ -d "$APP" ]] || { echo "export produced no .app"; exit 1; }
 echo "▶ Exported: $APP"

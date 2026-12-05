@@ -4,7 +4,7 @@
 
 [![Release](https://img.shields.io/github/v/release/dagkan/lastfm-scrobbler)](https://github.com/dagkan/lastfm-scrobbler/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)](https://github.com/dagkan/lastfm-scrobbler)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-blue)](https://github.com/dagkan/lastfm-scrobbler)
 
 ---
 
@@ -79,7 +79,7 @@ No .NET runtime installation needed — the app is self-contained.
 
 ## macOS
 
-A native SwiftUI menu-bar port lives in [`macos/`](macos/). It listens to the Music app's `com.apple.Music.playerInfo` notifications (no Automation permission needed), shares the same Cloudflare proxy, normalization rules, offline queue and update channel as the Windows build, and is distributed as a signed + notarized DMG.
+A native SwiftUI menu-bar port lives in [`macos/`](macos/). It listens to the Music app's `com.apple.Music.playerInfo` notifications (no Automation permission needed), shares the same Cloudflare proxy, normalization rules, offline queue and update channel as the Windows build, and is distributed as a signed + notarized DMG — download `LastFmScrobbler-<version>.dmg` from [Releases](https://github.com/dagkan/lastfm-scrobbler/releases), open it and drag the app to Applications.
 
 ```bash
 cd macos

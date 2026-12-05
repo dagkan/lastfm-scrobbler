@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Last.fm Scrobbler</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header>
+      <div class="header-logo">
+        <img src="../icons/icon-32.png" alt="" width="20" height="20" />
+        <span class="header-title">Last.fm Scrobbler</span>
+      </div>
+      <div id="auth-status" class="auth-status"></div>
+    </header>
+
+    <!-- Auth required -->
+    <div id="auth-section" class="section hidden">
+      <p class="muted">Connect your Last.fm account to start scrobbling.</p>
+      <button id="btn-login" class="btn btn-primary">Connect to Last.fm</button>
+      <p id="auth-message" class="auth-message hidden"></p>
+    </div>
+
+    <!-- Now playing -->
+    <div id="now-playing-section" class="section hidden">
+      <div class="section-label">Now Playing</div>
+      <div id="now-playing-card" class="now-playing-card">
+        <div id="np-idle" class="np-idle">
+          <span class="muted">Nothing playing</span>
+        </div>
+        <div id="np-track" class="np-track hidden">
+          <div class="np-info">
+            <div id="np-title" class="np-title"></div>
+            <div id="np-artist" class="np-artist"></div>
+            <div id="np-album" class="np-album"></div>
+          </div>
+          <div class="np-actions">
+            <button id="btn-love" class="btn-icon" title="Love track">♥</button>
+          </div>
+        </div>
+        <div id="np-progress" class="progress-bar hidden">
+          <div id="np-progress-fill" class="progress-bar-fill"></div>
+        </div>
+        <div id="np-source" class="np-source"></div>
+      </div>
+    </div>
+
+    <!-- Stats strip -->
+    <div id="stats-section" class="section hidden">
+      <div class="stats-row">
+        <div class="stat-item">
+          <div id="stat-session" class="stat-value">0</div>
+          <div class="stat-label">This session</div>
+        </div>
+        <div class="stat-item">
+          <div id="stat-total" class="stat-value">—</div>
+          <div class="stat-label">Recent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div id="main-section" class="section hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="history">History</button>
+        <button class="tab" data-tab="sites">Sites</button>
+        <button class="tab" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- History tab -->
+      <div id="tab-history" class="tab-content">
+        <div id="history-list" class="history-list"></div>
+      </div>
+
+      <!-- Sites tab -->
+      <div id="tab-sites" class="tab-content hidden">
+        <div class="sites-list" id="sites-list"></div>
+      </div>
+
+      <!-- Settings tab -->
+      <div id="tab-settings" class="tab-content hidden">
+        <div class="setting-row">
+          <label class="setting-label">Scrobble at</label>
+          <div class="setting-control">
+            <input type="range" id="threshold" min="30" max="90" step="5" />
+            <span id="threshold-value">50%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Min seconds</label>
+          <input type="number" id="min-seconds" min="5" max="120" class="input-small" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Max seconds</label>
+          <input type="number" id="max-seconds" min="60" max="600" class="input-small" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Dup. window (min)</label>
+          <input type="number" id="dup-window" min="0" max="60" class="input-small" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Notifications</label>
+          <input type="checkbox" id="notifications" />
+        </div>
+        <div class="settings-actions">
+          <button id="btn-save-settings" class="btn btn-primary">Save</button>
+          <button id="btn-logout" class="btn btn-danger">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

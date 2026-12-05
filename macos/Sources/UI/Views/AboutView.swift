@@ -30,7 +30,6 @@ struct AboutView: View {
                 HStack(spacing: 10) {
                     GhButton(title: "GitHub", icon: .github) { open(Links.repo) }
                     GhButton(title: "Sponsor", icon: .heart) { open(Links.sponsor) }
-                    GhButton(title: Loc.t("BtnBuyCoffee"), icon: .none) { open(Links.coffee) }
                     Spacer()
                 }
 

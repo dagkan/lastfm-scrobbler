@@ -850,8 +850,6 @@ public class MainForm : Form
 
         var btnGitHub  = new GhButton("GitHub", GhButton.IconKind.GitHub, ghMark, () => OpenUrl(Links.Repo));
         var btnSponsor = new GhButton("Sponsor", GhButton.IconKind.Heart, null,   () => OpenUrl(Links.Sponsor));
-        // Kept alongside Sponsors: GitHub Sponsors needs a GitHub account, BMC doesn't.
-        var btnCoffee  = new GhButton(Loc.T("BtnBuyCoffee"), GhButton.IconKind.None, null, () => OpenUrl(Links.Coffee));
         var btnHistory = new GhButton(Loc.T("BtnVersionHistory"), GhButton.IconKind.None, null, () =>
         {
             using var form = new VersionHistoryForm(new UpdateChecker(), _cAccent);
@@ -863,7 +861,7 @@ public class MainForm : Form
             Location = new Point(lx - 4, y), Size = new Size(680, 40), AutoSize = true,
             WrapContents = true, BackColor = Color.Transparent,
         };
-        btnFlow.Controls.AddRange([btnGitHub, btnSponsor, btnCoffee]);
+        btnFlow.Controls.AddRange([btnGitHub, btnSponsor]);
         inner.Controls.Add(btnFlow);
         y += 40 + 18;
 

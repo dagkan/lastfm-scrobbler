@@ -37,8 +37,14 @@ final class AppState: ObservableObject {
     }
 
     func fetchAvatar() async {
-        guard let info = try? await engine.getUserInfo() else { return }
-        avatarUrl = info.avatarUrl
+        // The profile call can fail right after login or on a flaky network: retry a few times.
+        for attempt in 0..<4 {
+            if let info = try? await engine.getUserInfo(), !info.avatarUrl.isEmpty {
+                avatarUrl = info.avatarUrl
+                return
+            }
+            try? await Task.sleep(nanoseconds: UInt64(attempt + 1) * 2_000_000_000)
+        }
     }
 
     func saveSettings() {

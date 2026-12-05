@@ -31,20 +31,20 @@ cd macos && xcodegen generate && open LastFmScrobbler.xcodeproj
 2. **Run from Xcode, log in**, play a track in Music: Monitor should show the track, the progress bar should advance only while playing, pause should freeze it, and a scrobble should land at the threshold. Check History and the Last.fm profile.
 3. **Pause/resume/replay edge cases:** pause for > 2 min and resume (must *not* re-scrobble early), replay the same track after it scrobbled (must scrobble again, subject to the duplicate window), skip mid-track (must not scrobble).
 4. **Offline queue:** disconnect Wi-Fi, let a track scrobble → it must land in `pending_scrobbles`; reconnect → flushed within 5 min or on restart.
-5. **Telemetry:** on first launch an `install_id` row appears in D1 `lastfm-telemetry.installs` with `app_version = 1.0.0` (check via Cloudflare dashboard / MCP). Toggle it off in Settings › Advanced and confirm no more pings.
+5. **Telemetry:** on first launch an `install_id` row appears in D1 `lastfm-telemetry.installs` with `app_version = 1.2.24` (check via Cloudflare dashboard / MCP). Toggle it off in Settings › Advanced and confirm no more pings.
 6. **Login item** (`SMAppService`): toggle Start at login, reboot or log out/in.
 
-## 3. Release checklist (v1.0.0)
+## 3. Release checklist (v1.2.24)
 
-- [ ] `project.yml`: `MARKETING_VERSION` 1.0.0, `CURRENT_PROJECT_VERSION` bump per build
+- [ ] `project.yml`: `MARKETING_VERSION` 1.2.24, `CURRENT_PROJECT_VERSION` bump per build
 - [ ] `xcrun notarytool store-credentials "lastfm-notary" --apple-id <id> --team-id G7Y47M9B73` (app-specific password)
 - [ ] `./build-mac.sh --skip-upload` → open the DMG on a *different* user account or a clean VM: Gatekeeper must show no warning (notarized + stapled)
 - [ ] Universal binary: confirm `lipo -archs` on the exported app shows `x86_64 arm64` (xcodebuild with `generic/platform=macOS` does this by default)
 - [ ] `./build-mac.sh --notes "Initial macOS release;…"` → verify `https://proxy.lastfm.spacechild.dev/lastfm-scrobbler/macos/latest.json`
-- [ ] GitHub release: attach the DMG to a `macos-v1.0.0` tag (keep Windows tags as `vX.Y.Z`), link from README › macOS
-- [ ] Test the in-app updater once by publishing 1.0.1 to the macOS channel and letting 1.0.0 pick it up
+- [ ] GitHub release: attach the DMG to a `macos-v1.2.24` tag (keep Windows tags as `vX.Y.Z`), link from README › macOS
+- [ ] Test the in-app updater once by publishing 1.2.25 to the macOS channel and letting 1.2.24 pick it up
 
-## 4. Plan after 1.0.0
+## 4. Plan after first release
 
 ### 1.1 — Updater parity
 - In-place update: download a **zip** instead of a DMG, verify SHA-256, replace the bundle (`NSWorkspace` + `ditto`, or adopt Sparkle 2 with EdDSA keys), relaunch. Keep the DMG for first installs only.
@@ -67,6 +67,6 @@ cd macos && xcodegen generate && open LastFmScrobbler.xcodeproj
 
 ## 5. Known gaps / decisions already made
 - Proxy host stays `proxy.lastfm.spacechild.dev` (shared with 330+ Windows installs). Don't change it from the macOS side.
-- macOS versions start at **1.0.0** and are independent of the Windows numbering.
+- macOS now shares the Windows version numbers (first macOS release = 1.2.24); the update channels stay separate.
 - `filterAppleMusicOnly` is a no-op on macOS today (only Apple Music is observed) — keep the setting for parity, make it meaningful when Spotify lands.
 - Telemetry `appVersion` is the raw `CFBundleShortVersionString`; D1 rows from macOS are distinguishable only by version shape (1.x vs 1.2.x) — consider sending `platform` once the worker is next touched.

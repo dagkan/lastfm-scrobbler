@@ -15,7 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
     private var appState: AppState?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.regular)   // Dock icon + menu-bar item
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         guard !isAnotherInstanceRunning() else { NSApp.terminate(nil); return }
 
         Telemetry.installCrashHandlers()
@@ -30,6 +31,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
             await state.start()
             Telemetry.ping()
         }
+    }
+
+    // Keep scrobbling when the window is closed; it lives on in the menu bar and Dock.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    // Clicking the Dock icon brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { statusBarController?.showMainWindow() }
+        return true
     }
 
     private func isAnotherInstanceRunning() -> Bool {

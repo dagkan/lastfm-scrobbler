@@ -46,6 +46,17 @@ final class ScrobbleEngine: ObservableObject {
     private var scrobbledCurrent = false
     private var trackGeneration = 0
 
+    // Tekrar (Repeat One / yeniden çalma) için: Windows motorundaki gibi, scrobble'dan sonra da
+    // dinleme süresi sayılmaya devam eder. Apple Music çalma konumu bildirmediği için döngü,
+    // "parça uzunluğu kadar dinlendi + aynı parça tekrar bildirildi" ile ya da (bildirim hiç
+    // gelmezse) "uzunluğun 15 sn üstü dinlendi" ile anlaşılır.
+    private var listenedMs: Int = 0
+    private var playStartUptime: TimeInterval = 0
+    private var currentPlayIsRepeat = false
+    private let repeatGuardMs = 20_000
+    private let repeatOverrunMs = 15_000
+    private let repeatMinDurationSec = 30
+
     init(db: Database, settings: AppSettings) {
         self.db = db
         self.settings = settings
@@ -95,34 +106,56 @@ final class ScrobbleEngine: ObservableObject {
 
         var track = settings.autoNormalize ? normalizer.normalize(raw) : raw
 
+        var isRepeat = false
         if let current = currentTrack, current.isSameTrack(track) {
-            // Apple Music re-sends playerInfo for the same track on resume and on
-            // metadata nudges. Resume just restarts the clock; a fresh listen after
-            // the track was already scrobbled (repeat / replay) is a new generation.
-            if !scrobbledCurrent {
+            let now = ProcessInfo.processInfo.systemUptime
+            if !isPlaying {
+                // Duraklatmadan devam: yalnızca saati yeniden başlat.
                 isPlaying = true
-                lastTickUptime = ProcessInfo.processInfo.systemUptime
+                lastTickUptime = now
                 return
             }
+            // Zaten çalıyordu: gerçek bir döngü mü, yoksa üstveri dürtmesi mi?
+            guard scrobbledCurrent, hasLooped(current) else { return }
+            if Int((now - playStartUptime) * 1000) < repeatGuardMs { return }
+            track = current
+            isRepeat = true
         }
 
-        if track.album.isEmpty, let resolved = try? await lastFm.getAlbumName(artist: track.artist, title: track.title) {
+        if !isRepeat, track.album.isEmpty, let resolved = try? await lastFm.getAlbumName(artist: track.artist, title: track.title) {
             track.album = resolved
         }
 
+        await beginPlay(track, isRepeat: isRepeat)
+    }
+
+    /// Parça (neredeyse) baştan sona dinlendi mi? Süre bilinmiyorsa scrobble eşiği yeterli.
+    private func hasLooped(_ track: Track) -> Bool {
+        if track.durationSeconds >= repeatMinDurationSec {
+            return listenedMs >= track.durationSeconds * 1000 - 15_000
+        }
+        return track.durationSeconds == 0 && listenedMs >= thresholdMs
+    }
+
+    /// Yeni bir dinleme başlatır (yeni parça ya da aynı parçanın tekrarı).
+    private func beginPlay(_ track: Track, isRepeat: Bool) async {
         trackGeneration += 1
         currentTrack = track
         isPlaying = true
         trackStartTime = Date()
         playedMs = 0
+        listenedMs = 0
         playedSeconds = 0
         thresholdMs = calculateThresholdMs(track)
         scrobbledCurrent = false
+        currentPlayIsRepeat = isRepeat
         scrobbleProgress = 0
         lastTickUptime = ProcessInfo.processInfo.systemUptime
+        playStartUptime = lastTickUptime
 
         addLog(.nowPlaying, "\(track.artist) – \(track.title)")
-        try? await lastFm.updateNowPlaying(track: track)
+        do { try await lastFm.updateNowPlaying(track: track) }
+        catch { addLog(.failed, "Now playing: \(error.localizedDescription)") }
 
         if !settings.webhookUrl.isEmpty && settings.webhookOnNowPlaying {
             webhook.post(url: settings.webhookUrl, event: "now_playing", track: track, success: true)
@@ -180,7 +213,17 @@ final class ScrobbleEngine: ObservableObject {
         let deltaMs = min(max(Int((now - lastTickUptime) * 1000), 0), 2000)
         lastTickUptime = now
 
-        guard let track = currentTrack, !scrobbledCurrent else { return }
+        guard let track = currentTrack else { return }
+        if isPlaying { listenedMs += deltaMs }
+
+        // Yedek: döngü bildirimi hiç gelmediyse, parçadan uzun süre çalmış demektir.
+        if scrobbledCurrent, isPlaying, track.durationSeconds >= repeatMinDurationSec,
+           listenedMs >= track.durationSeconds * 1000 + repeatOverrunMs {
+            await beginPlay(track, isRepeat: true)
+            return
+        }
+
+        guard !scrobbledCurrent else { return }
         if isPlaying { playedMs += deltaMs }
 
         playedSeconds = playedMs / 1000
@@ -195,7 +238,9 @@ final class ScrobbleEngine: ObservableObject {
 
     private func doScrobble(track: Track, generation: Int) async {
         guard generation == trackGeneration, currentTrack?.isSameTrack(track) == true else { return }
-        if db.wasRecentlyScrobbled(artist: track.artist, title: track.title, windowMinutes: settings.duplicateWindowMinutes) {
+        // Tekrar edilen dinleme gerçek bir yeni dinlemedir: yinelenen-pencereye takılmaz.
+        if !currentPlayIsRepeat,
+           db.wasRecentlyScrobbled(artist: track.artist, title: track.title, windowMinutes: settings.duplicateWindowMinutes) {
             addLog(.scrobbled, "Duplicate skipped: \(track.artist) – \(track.title)")
             return
         }
@@ -294,10 +339,17 @@ final class ScrobbleEngine: ObservableObject {
                 try await lastFm.scrobble(track: t, timestamp: item.playedAt)
                 db.deletePendingScrobble(id: item.id)
                 flushed += 1
-            } catch { break }
+            } catch let e as LastFmError where e.code == 6 || e.code == 7 {
+                // Kalıcı olarak geçersiz kayıt kuyruğu sonsuza dek tıkamasın.
+                db.deletePendingScrobble(id: item.id)
+                addLog(.failed, "Dropped from queue: \(item.artist) – \(item.title): \(e.localizedDescription)")
+            } catch {
+                addLog(.failed, "Queue: \(error.localizedDescription)")
+                break
+            }
         }
+        pendingCount = db.pendingCount()
         if flushed > 0 {
-            pendingCount = db.pendingCount()
             Telemetry.scrobble(flushed)
             addLog(.queueFlushed, "Flushed \(flushed) queued scrobble\(flushed == 1 ? "" : "s")")
         }

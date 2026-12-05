@@ -59,8 +59,9 @@ struct MainWindowView: View {
         VStack(alignment: .leading, spacing: 0) {
             // App title
             HStack(spacing: 8) {
-                Image(systemName: "music.note.list")
-                    .foregroundStyle(accentColor)
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 22, height: 22)
                 Text("Last.fm Scrobbler")
                     .font(.system(size: 13, weight: .semibold))
             }
@@ -92,8 +93,9 @@ struct MainWindowView: View {
             Divider()
             profileFooter
         }
-        .frame(width: 200)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)   // fill the whole column, never leave a see-through strip
         .background(Color(nsColor: NSColor(red: 0.059, green: 0.059, blue: 0.059, alpha: 1)))
+        .navigationSplitViewColumnWidth(min: 200, ideal: 200, max: 260)
     }
 
     private var profileFooter: some View {

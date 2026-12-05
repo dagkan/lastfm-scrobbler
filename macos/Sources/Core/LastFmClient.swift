@@ -1,8 +1,11 @@
 import Foundation
 
-struct LastFmError: Error {
+struct LastFmError: LocalizedError {
     let code: Int
     let message: String
+    var errorDescription: String? { code > 0 ? "Last.fm \(code): \(message)" : message }
+    /// Geçici hatalar: 8 operation failed, 11 service offline, 16 temporarily unavailable, 29 rate limit.
+    var isTransient: Bool { [8, 11, 16, 29, -2].contains(code) }
 }
 
 struct UserInfo: Sendable {
@@ -246,9 +249,26 @@ actor LastFmClient {
             .data(using: .utf8)
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
 
-        let (data, _) = try await session.data(for: request)
+        // Geçici hatalarda (ağ, 5xx, Last.fm 8/11/16/29) iki kez daha dener.
+        var attempt = 0
+        while true {
+            do {
+                return try await send(request)
+            } catch let e as LastFmError where e.isTransient && attempt < 2 {
+                attempt += 1
+                try? await Task.sleep(nanoseconds: UInt64(attempt) * 1_500_000_000)
+            } catch let e as URLError where attempt < 2 && e.code != .cancelled {
+                attempt += 1
+                try? await Task.sleep(nanoseconds: UInt64(attempt) * 1_500_000_000)
+            }
+        }
+    }
+
+    private func send(_ request: URLRequest) async throws -> [String: Any] {
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 200
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw LastFmError(code: -1, message: "Invalid JSON response")
+            throw LastFmError(code: status >= 500 ? -2 : -1, message: "Unexpected response (HTTP \(status))")
         }
         if let err = json["error"] as? Int, let msg = json["message"] as? String {
             throw LastFmError(code: err, message: msg)
