@@ -70,3 +70,13 @@ macos/build/
 macos/**/xcuserdata/
 macos/*.dmg
 installer/versions-beta.json
+
+# Browser extension build
+extension/node_modules/
+extension/dist/
+
+# App Store screenshots show personal Last.fm data (friends, history); keep local only
+macos/appstore-screenshots/*.png
+macos/appstore-screenshots/promo/
+macos/appstore-screenshots/shots/
+macos/appstore-screenshots/bin/
