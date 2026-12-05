@@ -8,6 +8,27 @@ final class Database: @unchecked Sendable {
     init(path: String) {
         sqlite3_open(path, &db)
         migrate()
+        backupIfDue(dbPath: path)
+    }
+
+    /// Daily safety copy of the whole database (history, rules, settings) next to the live file.
+    /// Keeps the newest `keep` copies. Failures are ignored: a missed backup must never block the app.
+    private func backupIfDue(dbPath: String, keep: Int = 7) {
+        let fm = FileManager.default
+        let dir = URL(fileURLWithPath: dbPath).deletingLastPathComponent().appendingPathComponent("Backups")
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let day = DateFormatter()
+        day.dateFormat = "yyyy-MM-dd"
+        day.locale = Locale(identifier: "en_US_POSIX")
+        let target = dir.appendingPathComponent("lastfm-\(day.string(from: Date())).db")
+        guard !fm.fileExists(atPath: target.path) else { return }
+        let escaped = target.path.replacingOccurrences(of: "'", with: "''")
+        execute("VACUUM INTO '\(escaped)'")
+        let old = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? [])
+            .filter { $0.hasPrefix("lastfm-") && $0.hasSuffix(".db") }
+            .sorted()
+            .dropLast(keep)
+        for name in old { try? fm.removeItem(at: dir.appendingPathComponent(name)) }
     }
 
     deinit { sqlite3_close(db) }
